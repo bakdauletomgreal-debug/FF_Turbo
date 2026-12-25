@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>FF Turbo</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+body{background:#07070f;color:#fff;min-height:100vh;overflow-x:hidden}
+.blob{position:fixed;width:320px;height:320px;border-radius:50%;filter:blur(80px);opacity:.4;z-index:-1;animation:move 9s ease-in-out infinite alternate}
+.b1{background:#ff3d71;top:-80px;left:-80px}
+.b2{background:#5b3dff;bottom:-80px;right:-80px;animation-delay:-4s}
+@keyframes move{to{transform:translate(90px,120px) scale(1.3)}}
+.screen{display:none;padding:24px 18px;max-width:440px;margin:auto}
+.screen.on{display:block;animation:in .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes in{from{opacity:0;transform:translateY(30px) scale(.96)}}
+#hello.on{display:flex;min-height:100vh;flex-direction:column;justify-content:center;align-items:center}
+#hello svg{width:100%}
+#hello path{fill:none;stroke:url(#g);stroke-width:9;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 3.2s ease-in-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.hint{color:#8a8aa8;margin-top:30px;opacity:0;animation:fade 1s 3s forwards}
+@keyframes fade{to{opacity:1}}
+.avatar{width:120px;height:120px;margin:10px auto 14px;display:block;border-radius:50%;animation:glow 2s ease-in-out infinite alternate}
+@keyframes glow{from{box-shadow:0 0 12px #ff3d71}to{box-shadow:0 0 36px #ffb800}}
+h1{text-align:center;font-size:32px;letter-spacing:2px;background:linear-gradient(90deg,#ff3d71,#ffb800,#ff3d71);background-size:200%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 3s linear infinite}
+@keyframes shine{to{background-position:200%}}
+.sub{text-align:center;color:#8a8aa8;margin:6px 0 22px}
+.card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:16px;margin-bottom:14px}
+input,button{width:100%;border:0;border-radius:14px;padding:15px;font-size:16px;color:#fff}
+input{background:rgba(255,255,255,.1);text-align:center;margin-bottom:12px;outline:none}
+button{background:linear-gradient(90deg,#ff3d71,#ff7a00);font-weight:700;transition:transform .15s}
+button:active{transform:scale(.95)}
+.alt{background:rgba(255,255,255,.1)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.row .card{margin:0;text-align:center}
+.val{font-size:21px;font-weight:800;margin-top:4px}
+.gap{margin-top:10px}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+#err{color:#ff3d71;text-align:center;min-height:20px;margin-top:8px}
+li{margin:8px 0 0 18px;color:#c9c9dd;line-height:1.4}
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div>
+
+<section id="hello" class="screen on">
+  <svg viewBox="0 0 440 200" aria-label="hello">
+    <defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="440" y2="0">
+      <stop stop-color="#ff3d71"/><stop offset=".5" stop-color="#ffb800"/><stop offset="1" stop-color="#5bd1ff"/>
+    </linearGradient></defs>
+    <path pathLength="1" d="M20 150C55 125 95 65 90 42C85 25 68 45 66 85L60 150C68 112 88 95 101 101C114 110 95 150 116 150C132 150 148 137 162 126C182 112 180 96 167 98C148 102 140 150 173 150C196 150 215 122 232 90C248 55 248 35 234 39C218 45 212 110 219 137C225 158 246 150 260 134C282 108 302 58 296 42C289 26 272 50 270 95C268 135 275 150 291 150C309 150 318 122 338 108C355 96 376 104 372 124C368 148 340 157 331 142C322 126 337 102 357 103C366 104 370 118 402 110"/>
+  </svg>
+  <p class="hint">Tap to continue</p>
+</section>
+
+<section id="login" class="screen">
+  <svg class="avatar" viewBox="0 0 108 108"><rect width="108" height="108" rx="54" fill="#12081f"/><path fill="#ffb800" d="M62 14L28 60H50L44 94L82 45H59Z"/></svg>
+  <h1>FF TURBO</h1>
+  <p class="sub">Enter your access key</p>
+  <div class="card" id="box">
+    <input id="key" type="password" placeholder="Access key" autocomplete="off">
+    <button onclick="login()">Unlock</button>
+    <p id="err"></p>
+  </div>
+  <button class="alt" onclick="telegram()">Telegram: @ungums</button>
+
+</section>
+
+<section id="main" class="screen">
+  <svg class="avatar" viewBox="0 0 108 108"><rect width="108" height="108" rx="54" fill="#12081f"/><path fill="#ffb800" d="M62 14L28 60H50L44 94L82 45H59Z"/></svg>
+  <h1>FF TURBO</h1>
+  <p class="sub">Welcome, Legend</p>
+  <div class="row">
+    <div class="card">Internet ping<div class="val" id="ping">--</div></div>
+    <div class="card">Free RAM<div class="val" id="ram">--</div></div>
+  </div>
+  <div class="card">
+    <button onclick="launchGame('com.dts.freefireth')">Play Free Fire</button>
+    <button class="gap" onclick="launchGame('com.dts.freefiremax')">Play Free Fire MAX</button>
+  </div>
+  <div class="card">
+    <b>Smooth game setup</b>
+    <button class="alt gap" onclick="settings('apps')">Close heavy apps</button>
+    <button class="alt gap" onclick="settings('wifi')">Wi-Fi settings</button>
+    <button class="alt gap" onclick="settings('display')">Display and refresh rate</button>
+    <button class="alt gap" onclick="settings('battery')">Turn off battery saver</button>
+  </div>
+  <div class="card">
+    <b>Headshot practice</b>
+    <ul>
+      <li>Keep the crosshair at head height while moving.</li>
+      <li>Drag the fire button up in one short, smooth motion.</li>
+      <li>Change sensitivity by 5 points at a time, then test it.</li>
+      <li>Train 10 minutes in Training mode before ranked.</li>
+    </ul>
+  </div>
+  <button class="alt" onclick="telegram()">Telegram: @ungums</button>
+
+</section>
+
+<script>
+var KEY = "Bakdaulet_legenda";
+var app = window.Android;
+function $(id){ return document.getElementById(id); }
+function show(id){
+  var list = document.querySelectorAll(".screen");
+  for (var i = 0; i < list.length; i++) list[i].classList.toggle("on", list[i].id === id);
+  window.scrollTo(0, 0);
+}
+var left = false;
+function leaveHello(){ if (!left) { left = true; show("login"); } }
+$("hello").onclick = leaveHello;
+setTimeout(leaveHello, 5000);
+
+function login(){
+  if ($("key").value.trim() === KEY) { show("main"); start(); return; }
+  $("err").textContent = "Wrong key";
+  $("box").classList.remove("shake");
+  void $("box").offsetWidth;
+  $("box").classList.add("shake");
+}
+$("key").onkeydown = function(e){ if (e.key === "Enter") login(); };
+
+function refresh(){
+  if (!app) { $("ping").textContent = "APK only"; $("ram").textContent = "APK only"; return; }
+  app.ping();
+  $("ram").textContent = app.ram();
+}
+function start(){ refresh(); setInterval(refresh, 3000); }
+function showPing(ms){ $("ping").textContent = ms < 0 ? "offline" : ms + " ms"; }
+function launchGame(p){ if (app) app.launch(p); else alert("Works in the APK"); }
+function telegram(){ if (app) app.telegram(); else window.open("https://t.me/ungums"); }
+function settings(n){ if (app) app.openSettings(n); else alert("Works in the APK"); }
+</script>
+</body>
+</html>
