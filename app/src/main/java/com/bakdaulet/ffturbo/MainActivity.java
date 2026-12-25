@@ -74,6 +74,12 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public String displayHz() {
+            float rate = getWindowManager().getDefaultDisplay().getRefreshRate();
+            return String.format(java.util.Locale.US, "%.0f", rate);
+        }
+
+        @JavascriptInterface
         public void ping() {
             new Thread(() -> {
                 long ms = -1;
