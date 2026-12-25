@@ -87,6 +87,12 @@ li{margin:8px 0 0 18px;color:#c9c9dd;line-height:1.4}
     <button class="alt gap" onclick="settings('battery')">Turn off battery saver</button>
   </div>
   <div class="card">
+    <b>Drag sensitivity helper: <span id="lvl">50</span></b>
+    <input type="range" min="0" max="99" value="50" id="drag" oninput="sens()">
+    <div id="sens"></div>
+    <p class="sub">Starting points as % of the in-game maximum. Set them yourself in the game settings, then test in Training. This does not change the game or guarantee headshots.</p>
+  </div>
+  <div class="card">
     <b>Headshot practice</b>
     <ul>
       <li>Keep the crosshair at head height while moving.</li>
@@ -122,6 +128,13 @@ function login(){
 }
 $("key").onkeydown = function(e){ if (e.key === "Enter") login(); };
 
+function sens(){
+  var v = +$("drag").value;
+  $("lvl").textContent = v;
+  var rows = [["General",60],["Red dot",55],["2x scope",50],["4x scope",45],["Sniper scope",25]];
+  $("sens").innerHTML = rows.map(function(r){ return "<li>" + r[0] + ": " + Math.round(r[1] + v * 0.4) + "%</li>"; }).join("");
+}
+sens();
 function refresh(){
   if (!app) { $("ping").textContent = "APK only"; $("ram").textContent = "APK only"; return; }
   app.ping();
