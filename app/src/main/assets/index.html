@@ -21,6 +21,17 @@ li{margin:7px 0;color:#ccc} .pill{display:inline-block;padding:5px 9px;backgroun
 <div class="card"><b data-t="launch">Запуск игры</b><button onclick="launchGame('com.dts.freefireth')" data-t="ff">Запустить Free Fire</button><button class="alt" onclick="launchGame('com.dts.freefiremax')" data-t="ffmax">Запустить Free Fire MAX</button></div>
 <div class="card"><b data-t="boost">Инструменты производительности</b><button class="alt" onclick="settings('apps')" data-t="apps">Открыть список приложений</button><button class="alt" onclick="settings('wifi')" data-t="wifi">Настройки Wi-Fi</button><button class="alt" onclick="settings('display')" data-t="display">Экран и частота обновления</button><button class="alt" onclick="settings('battery')" data-t="battery">Настройки батареи</button></div>
 <div class="card"><b data-t="profile">Профиль чувствительности</b><select id="preset" onchange="applyPreset()"><option value="balanced">Сбалансированный</option><option value="steady">Плавный контроль</option><option value="fast">Быстрый отклик</option><option value="custom">Пользовательский</option></select><label><span data-t="overall">Общий уровень</span>: <b id="lvl">50</b></label><input type="range" min="0" max="100" value="50" id="drag" oninput="sens(true)"><div id="sens"></div><button class="alt" onclick="saveSettings()" data-t="save">Сохранить настройки</button><p class="muted" data-t="manual">Это рекомендации для ручного ввода в игре. Приложение не меняет прицел или механику попаданий.</p></div>
+<div class="card"><b>TWIX — дополнительные функции</b>
+<div class="card" style="margin-top:12px">
+<div class="row"><div><b>Anti-Spread</b><div class="tag">Рекомендации по ручной настройке</div></div><button class="alt" id="antiToggle" onclick="toggleTwix('anti')" style="margin:0">Включить</button></div>
+<div id="antiPanel" hidden><label>Уровень рекомендации: <b id="antiValue">25</b>/50</label><input id="antiRate" type="range" min="0" max="50" value="25" oninput="updateAnti()"><p class="muted">Не меняет разброс, отдачу или механику стрельбы в игре.</p></div>
+</div>
+<div class="card" style="margin-top:10px">
+<div class="row"><div><b>Optimization</b><div class="tag">Системные инструменты Android</div></div><button class="alt" id="optToggle" onclick="toggleTwix('opt')" style="margin:0">Включить</button></div>
+<div id="optPanel" hidden><button class="alt" onclick="settings('battery')">Открыть настройки батареи</button><button class="alt" onclick="settings('apps')">Открыть приложения</button><button class="alt" onclick="settings('display')">Настроить экран</button><p class="muted">Приложение не закрывает процессы и не меняет системные параметры без твоего подтверждения.</p></div>
+</div>
+<p class="muted" id="twixStatus">Настройки TWIX сохраняются на устройстве.</p>
+</div>
 <div class="card"><b data-t="trainer">Тренажёр реакции и прицела</b><div class="row"><div class="stat"><span data-t="hits">Попадания</span><div class="val" id="hits">0</div></div><div class="stat"><span data-t="best">Рекорд</span><div class="val" id="best">0</div></div></div><p id="trainerStatus" class="muted">30 секунд — нажимай на появляющуюся мишень.</p><div class="targetArea" id="arena"><div id="arenaHint">Нажми «Начать тренировку»</div><button id="target" aria-label="target" onclick="hitTarget()"></button></div><button id="trainerStart" onclick="startTrainer()" data-t="start">Начать тренировку</button></div>
 <div class="card"><b data-t="tips">Советы</b><ul><li data-t="tip1">Проверь частоту обновления экрана в системных настройках.</li><li data-t="tip2">Закрой ненужные приложения перед игрой.</li><li data-t="tip3">Используй стабильную сеть Wi-Fi или мобильную сеть.</li><li data-t="tip4">Подбирай чувствительность в тренировочном режиме.</li></ul></div>
 <button class="alt" onclick="telegram()">Telegram: @ungums</button></section>
@@ -46,5 +57,16 @@ function telegram(){if(app)app.telegram();else window.open("https://t.me/ungums"
 function moveTarget(){let a=$("arena"),t=$("target"),maxX=Math.max(0,a.clientWidth-50),maxY=Math.max(0,a.clientHeight-50);t.style.left=Math.round(Math.random()*maxX)+"px";t.style.top=Math.round(Math.random()*maxY)+"px";t.style.display="block";$("arenaHint").style.display="none";targetBorn=Date.now()}
 function hitTarget(){if(!trainerTimer)return;hits++;best=Math.max(best,hits);$("hits").textContent=hits;$("best").textContent=best;localStorage.setItem("ff_best",best);moveTarget()}
 function startTrainer(){if(trainerTimer)clearInterval(trainerTimer);hits=0;$("hits").textContent="0";$("trainerStart").disabled=true;$("trainerStart").textContent="Тренировка идёт…";trainerEnd=Date.now()+30000;moveTarget();trainerTimer=setInterval(()=>{let s=Math.max(0,Math.ceil((trainerEnd-Date.now())/1000));$("trainerStatus").textContent="Осталось: "+s+" сек.";if(!s){clearInterval(trainerTimer);trainerTimer=null;$("target").style.display="none";$("arenaHint").style.display="grid";$("arenaHint").textContent="Готово! Попаданий: "+hits;$("trainerStart").disabled=false;$("trainerStart").textContent="Повторить"}} ,200)}
+function toggleTwix(which){
+ let anti=which==="anti",key=anti?"ff_twix_anti":"ff_twix_opt",panel=$(anti?"antiPanel":"optPanel"),btn=$(anti?"antiToggle":"optToggle");
+ let active=localStorage.getItem(key)==="1"?false:true;
+ localStorage.setItem(key,active?"1":"0");panel.hidden=!active;btn.textContent=active?"Выключить":"Включить";
+ $("twixStatus").textContent=active?(anti?"Anti-Spread рекомендации включены.":"Optimization инструменты открыты."):"Функция выключена.";
+}
+function updateAnti(){ $("antiValue").textContent=$("antiRate").value;localStorage.setItem("ff_twix_rate",$("antiRate").value); }
+function loadTwix(){
+ ["anti","opt"].forEach(which=>{let anti=which==="anti",active=localStorage.getItem(anti?"ff_twix_anti":"ff_twix_opt")==="1";$(anti?"antiPanel":"optPanel").hidden=!active;$(anti?"antiToggle":"optToggle").textContent=active?"Выключить":"Включить";});
+ let v=localStorage.getItem("ff_twix_rate");if(v!==null)$("antiRate").value=v;updateAnti();
+}
 sens(false);$("best").textContent=best;
 </script></body></html>
