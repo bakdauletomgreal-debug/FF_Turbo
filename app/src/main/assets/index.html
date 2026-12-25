@@ -44,7 +44,7 @@ li{margin:8px 0 0 18px;color:#c9c9dd;line-height:1.4}
 <body>
 <div class="blob b1"></div><div class="blob b2"></div>
 
-<section id="hello" class="screen">
+<section id="hello" class="screen on">
   <svg viewBox="0 0 440 200" aria-label="hello">
     <defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="440" y2="0">
       <stop stop-color="#ff3d71"/><stop offset=".5" stop-color="#ffb800"/><stop offset="1" stop-color="#5bd1ff"/>
@@ -54,7 +54,7 @@ li{margin:8px 0 0 18px;color:#c9c9dd;line-height:1.4}
   <p class="hint">Переход на экран входа…</p>
 </section>
 
-<section id="login" class="screen on">
+<section id="login" class="screen">
   <svg class="avatar" viewBox="0 0 108 108"><rect width="108" height="108" rx="54" fill="#12081f"/><path fill="#ffb800" d="M62 14L28 60H50L44 94L82 45H59Z"/></svg>
   <h1>FF TURBO</h1>
   <p class="sub">Введи ключ доступа</p>
@@ -114,6 +114,9 @@ function show(id){
   for (var i = 0; i < list.length; i++) list[i].classList.toggle("on", list[i].id === id);
   window.scrollTo(0, 0);
 }
+
+// Show the animated Hello splash, then always continue to login.
+setTimeout(function(){ show("login"); }, 3600);
 
 function login(){
   if ($("key").value.trim() === KEY) { show("main"); start(); return; }
