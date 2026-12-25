@@ -48,7 +48,7 @@ var presets={balanced:50,steady:35,fast:75};
 function applyPreset(){let p=$("preset").value;if(p!=="custom"){$("drag").value=presets[p];sens(false)}}
 function sens(manual){let v=+$("drag").value;$("lvl").textContent=v;if(manual)$("preset").value="custom";let names=["Общая","Красная точка","2x","4x","Снайперский"],base=[60,55,50,45,25];$("sens").innerHTML=names.map((n,i)=>"<div>"+n+": <b>"+Math.max(0,Math.min(100,Math.round(base[i]+(v-50)*.55)))+"</b></div>").join("");}
 function saveSettings(){localStorage.setItem("ff_sens",$("drag").value);localStorage.setItem("ff_preset",$("preset").value);$("trainerStatus").textContent="Настройки сохранены на устройстве."}
-function loadSettings(){let v=localStorage.getItem("ff_sens"),p=localStorage.getItem("ff_preset");if(v!==null)$("drag").value=v;if(p)$("preset").value=p;sens(false);$("best").textContent=best}
+function loadSettings(){let v=localStorage.getItem("ff_sens"),p=localStorage.getItem("ff_preset");if(v!==null)$("drag").value=v;if(p)$("preset").value=p;sens(false);$("best").textContent=best;loadTwix()}
 function refresh(){if(!app){$("ping").textContent="—";$("ram").textContent="APK";$("hz").textContent="—";return}try{app.ping();$("ram").textContent=app.ram();$("hz").textContent=app.displayHz()+" Hz"}catch(e){$("ram").textContent="н/д"}}
 function showPing(ms){$("ping").textContent=ms<0?"offline":ms+" ms"}
 function launchGame(p){if(app)app.launch(p);else alert("Доступно в APK")}
