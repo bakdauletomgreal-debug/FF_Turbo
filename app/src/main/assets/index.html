@@ -1,178 +1,50 @@
 <!doctype html>
-<html lang="ru">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>FF Turbo — лучший усилитель</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>FF Turbo</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
-body{background:#07070f;color:#fff;min-height:100vh;overflow-x:hidden}
-.blob{position:fixed;width:320px;height:320px;border-radius:50%;filter:blur(80px);opacity:.4;z-index:-1;animation:move 9s ease-in-out infinite alternate}
-.b1{background:#ff3d71;top:-80px;left:-80px}
-.b2{background:#5b3dff;bottom:-80px;right:-80px;animation-delay:-4s}
-@keyframes move{to{transform:translate(90px,120px) scale(1.3)}}
-.screen{display:none;padding:24px 18px;max-width:440px;margin:auto}
-.screen.on{display:block;animation:in .7s cubic-bezier(.2,.8,.2,1)}
-@keyframes in{from{opacity:0;transform:translateY(30px) scale(.96)}}
-#hello.on{display:flex;min-height:100vh;flex-direction:column;justify-content:center;align-items:center}
-#hello svg{width:100%}
-#hello path{fill:none;stroke:url(#g);stroke-width:9;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 3.2s ease-in-out forwards}
-@keyframes draw{to{stroke-dashoffset:0}}
-.hint{color:#8a8aa8;margin-top:30px;opacity:0;animation:fade 1s 3s forwards}
-@keyframes fade{to{opacity:1}}
-.avatar{width:120px;height:120px;margin:10px auto 14px;display:block;border-radius:50%;animation:glow 2s ease-in-out infinite alternate}
-@keyframes glow{from{box-shadow:0 0 12px #ff3d71}to{box-shadow:0 0 36px #ffb800}}
-h1{text-align:center;font-size:32px;letter-spacing:2px;background:linear-gradient(90deg,#ff3d71,#ffb800,#ff3d71);background-size:200%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 3s linear infinite}
-@keyframes shine{to{background-position:200%}}
-.sub{text-align:center;color:#8a8aa8;margin:6px 0 22px}
-.card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:16px;margin-bottom:14px}
-input,button{width:100%;border:0;border-radius:14px;padding:15px;font-size:16px;color:#fff}
-input{background:rgba(255,255,255,.1);text-align:center;margin-bottom:12px;outline:none}
-button{background:linear-gradient(90deg,#ff3d71,#ff7a00);font-weight:700;transition:transform .15s}
-button:active{transform:scale(.95)}
-.alt{background:rgba(255,255,255,.1)}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
-.row .card{margin:0;text-align:center}
-.val{font-size:21px;font-weight:800;margin-top:4px}
-.gap{margin-top:10px}
-.shake{animation:shake .4s}
-@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
-#err{color:#ff3d71;text-align:center;min-height:20px;margin-top:8px}
-li{margin:8px 0 0 18px;color:#c9c9dd;line-height:1.4}
-</style>
-</head>
-<body>
-<div class="blob b1"></div><div class="blob b2"></div>
-
-<section id="hello" class="screen on">
-  <svg viewBox="0 0 440 200" aria-label="hello">
-    <defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="440" y2="0">
-      <stop stop-color="#ff3d71"/><stop offset=".5" stop-color="#ffb800"/><stop offset="1" stop-color="#5bd1ff"/>
-    </linearGradient></defs>
-    <path pathLength="1" d="M20 150C55 125 95 65 90 42C85 25 68 45 66 85L60 150C68 112 88 95 101 101C114 110 95 150 116 150C132 150 148 137 162 126C182 112 180 96 167 98C148 102 140 150 173 150C196 150 215 122 232 90C248 55 248 35 234 39C218 45 212 110 219 137C225 158 246 150 260 134C282 108 302 58 296 42C289 26 272 50 270 95C268 135 275 150 291 150C309 150 318 122 338 108C355 96 376 104 372 124C368 148 340 157 331 142C322 126 337 102 357 103C366 104 370 118 402 110"/>
-  </svg>
-  <p class="hint">Переход на экран входа…</p>
-</section>
-
-<section id="login" class="screen">
-  <svg class="avatar" viewBox="0 0 108 108"><rect width="108" height="108" rx="54" fill="#12081f"/><path fill="#ffb800" d="M62 14L28 60H50L44 94L82 45H59Z"/></svg>
-  <h1>FF TURBO</h1>
-  <p class="sub">Введи ключ доступа</p>
-  <div class="card" id="box">
-    <input id="key" type="password" placeholder="Ключ доступа" autocomplete="off">
-    <button onclick="login()">Войти</button>
-    <p id="err"></p>
-  </div>
-  <button class="alt" onclick="telegram()">Telegram: @ungums</button>
-
-</section>
-
-<section id="main" class="screen">
-  <svg class="avatar" viewBox="0 0 108 108"><rect width="108" height="108" rx="54" fill="#12081f"/><path fill="#ffb800" d="M62 14L28 60H50L44 94L82 45H59Z"/></svg>
-  <h1>FF TURBO</h1>
-  <p class="sub">FF Turbo - лучший усилитель</p>
-  <div class="row">
-    <div class="card">Пинг интернета<div class="val" id="ping">--</div></div>
-    <div class="card">Свободная RAM<div class="val" id="ram">--</div></div>
-  </div>
-  <div class="card">
-    <button onclick="launchGame('com.dts.freefireth')">Запустить Free Fire</button>
-    <button class="gap" onclick="launchGame('com.dts.freefiremax')">Запустить Free Fire MAX</button>
-  </div>
-  <div class="card">
-    <b>Усилитель производительности</b>
-    <button class="alt gap" onclick="settings('apps')">Закрыть тяжёлые приложения</button>
-    <button class="alt gap" onclick="settings('wifi')">Настройки Wi-Fi</button>
-    <button class="alt gap" onclick="settings('display')">Настройки экрана и частоты</button>
-    <button class="alt gap" onclick="settings('battery')">Отключить энергосбережение</button>
-  </div>
-  <div class="card">
-    <b>Помощник чувствительности: <span id="lvl">50</span></b>
-    <input type="range" min="0" max="99" value="50" id="drag" oninput="sens()">
-    <div id="sens"></div>
-    <p class="sub">Значения для ручной установки в настройках игры. FF Turbo не меняет механику попаданий.</p>
-  </div>
-  <div class="card">
-    <b>Тренировка реакции и прицела</b>
-    <ul>
-      <li>Держи прицел на уровне верхней части модели.</li>
-      <li>Делай короткое плавное движение при наведении.</li>
-      <li>Проверяй настройки в тренировочном режиме.</li>
-      <li>Тренируй точность перед рейтинговыми матчами.</li>
-    </ul>
-  </div>
-  <button class="alt" onclick="telegram()">Telegram: @ungums</button>
-
-</section>
-
+*{box-sizing:border-box;font-family:system-ui,sans-serif}body{margin:0;background:#080812;color:#fff;min-height:100vh;overflow-x:hidden}
+.blob{position:fixed;width:300px;height:300px;border-radius:50%;filter:blur(85px);opacity:.3;z-index:-1}.b1{background:#ff3d71;top:-90px;left:-80px}.b2{background:#5b3dff;bottom:-90px;right:-80px}
+.screen{display:none;padding:22px 16px;max-width:460px;margin:auto}.screen.on{display:block;animation:in .35s ease}@keyframes in{from{opacity:0;transform:translateY(12px)}}
+#hello.on{min-height:100vh;display:flex;align-items:center;justify-content:center;flex-direction:column}#hello svg{width:100%}#hello path{fill:none;stroke:url(#g);stroke-width:9;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 3.2s ease forwards}@keyframes draw{to{stroke-dashoffset:0}}
+.hint,.muted{color:#9999b4;text-align:center}.hint{margin-top:24px}h1{text-align:center;font-size:31px;letter-spacing:2px;background:linear-gradient(90deg,#ff3d71,#ffb800);-webkit-background-clip:text;color:transparent;margin:8px}
+.sub{text-align:center;color:#a1a1ba;margin:6px 0 20px}.card{background:#ffffff0d;border:1px solid #ffffff20;border-radius:18px;padding:15px;margin:12px 0}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{text-align:center}.val{font-size:21px;font-weight:800;margin-top:5px}
+button,select,input{width:100%;border:0;border-radius:12px;padding:13px;font-size:15px;color:#fff}button{background:linear-gradient(90deg,#ff3d71,#ff7900);font-weight:700;margin-top:8px}button:active{transform:scale(.98)}button.alt{background:#ffffff18}input,select{background:#ffffff18;margin:7px 0}input[type=range]{padding:8px;accent-color:#ff5574}select option{color:#111}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tag{font-size:12px;color:#aaa}.targetArea{height:210px;position:relative;overflow:hidden;border-radius:14px;background:radial-gradient(circle at center,#25203b,#11111c);margin-top:12px;border:1px solid #ffffff20}
+#target{display:none;position:absolute;width:48px;height:48px;border-radius:50%;border:5px solid #ffb84d;background:#ff3d71;box-shadow:0 0 18px #ff3d71}
+#arenaHint{position:absolute;inset:0;display:grid;place-items:center;color:#aaa;text-align:center;padding:20px}
+li{margin:7px 0;color:#ccc} .pill{display:inline-block;padding:5px 9px;background:#ffffff18;border-radius:20px;font-size:12px}
+</style></head><body><div class="blob b1"></div><div class="blob b2"></div>
+<section id="hello" class="screen on"><svg viewBox="0 0 440 200"><defs><linearGradient id="g"><stop stop-color="#ff3d71"/><stop offset=".5" stop-color="#ffb800"/><stop offset="1" stop-color="#5bd1ff"/></linearGradient></defs><path pathLength="1" d="M20 150C55 125 95 65 90 42C85 25 68 45 66 85L60 150C68 112 88 95 101 101C114 110 95 150 116 150C132 150 148 137 162 126C182 112 180 96 167 98C148 102 140 150 173 150C196 150 215 122 232 90C248 55 248 35 234 39C218 45 212 110 219 137C225 158 246 150 260 134C282 108 302 58 296 42C289 26 272 50 270 95C268 135 275 150 291 150C309 150 318 122 338 108C355 96 376 104 372 124C368 148 340 157 331 142C322 126 337 102 357 103C366 104 370 118 402 110"/></svg><p class="hint">FF Turbo загружается…</p></section>
+<section id="login" class="screen"><h1>FF TURBO</h1><p class="sub" data-t="welcome">Добро пожаловать</p><div class="card"><div class="grid2"><button class="alt" onclick="setLang('ru')">Русский</button><button class="alt" onclick="setLang('kz')">Қазақша</button></div><p class="muted" data-t="choose">Выбери язык и введи ключ</p><input id="key" type="password" placeholder="Ключ доступа"><button onclick="login()" data-t="enter">Войти</button><p id="err" class="muted"></p></div></section>
+<section id="main" class="screen"><h1>FF TURBO</h1><p class="sub" data-t="subtitle">Помощник настроек и производительности</p>
+<div class="row"><div class="card stat"><span data-t="ping">Пинг</span><div class="val" id="ping">--</div></div><div class="card stat"><span data-t="ram">Свободная RAM</span><div class="val" id="ram">--</div></div></div>
+<div class="card"><div class="row"><div class="stat"><span data-t="refresh">Частота экрана</span><div class="val" id="hz">--</div></div><div class="stat"><span data-t="fpsnote">FPS игры</span><div class="val">—</div></div></div><p class="muted" data-t="fpsdesc">FPS самой игры Android не открывает сторонним приложениям. Здесь показана частота экрана, а не FPS Free Fire.</p></div>
+<div class="card"><b data-t="launch">Запуск игры</b><button onclick="launchGame('com.dts.freefireth')" data-t="ff">Запустить Free Fire</button><button class="alt" onclick="launchGame('com.dts.freefiremax')" data-t="ffmax">Запустить Free Fire MAX</button></div>
+<div class="card"><b data-t="boost">Инструменты производительности</b><button class="alt" onclick="settings('apps')" data-t="apps">Открыть список приложений</button><button class="alt" onclick="settings('wifi')" data-t="wifi">Настройки Wi-Fi</button><button class="alt" onclick="settings('display')" data-t="display">Экран и частота обновления</button><button class="alt" onclick="settings('battery')" data-t="battery">Настройки батареи</button></div>
+<div class="card"><b data-t="profile">Профиль чувствительности</b><select id="preset" onchange="applyPreset()"><option value="balanced">Сбалансированный</option><option value="steady">Плавный контроль</option><option value="fast">Быстрый отклик</option><option value="custom">Пользовательский</option></select><label><span data-t="overall">Общий уровень</span>: <b id="lvl">50</b></label><input type="range" min="0" max="100" value="50" id="drag" oninput="sens(true)"><div id="sens"></div><button class="alt" onclick="saveSettings()" data-t="save">Сохранить настройки</button><p class="muted" data-t="manual">Это рекомендации для ручного ввода в игре. Приложение не меняет прицел или механику попаданий.</p></div>
+<div class="card"><b data-t="trainer">Тренажёр реакции и прицела</b><div class="row"><div class="stat"><span data-t="hits">Попадания</span><div class="val" id="hits">0</div></div><div class="stat"><span data-t="best">Рекорд</span><div class="val" id="best">0</div></div></div><p id="trainerStatus" class="muted">30 секунд — нажимай на появляющуюся мишень.</p><div class="targetArea" id="arena"><div id="arenaHint">Нажми «Начать тренировку»</div><button id="target" aria-label="target" onclick="hitTarget()"></button></div><button id="trainerStart" onclick="startTrainer()" data-t="start">Начать тренировку</button></div>
+<div class="card"><b data-t="tips">Советы</b><ul><li data-t="tip1">Проверь частоту обновления экрана в системных настройках.</li><li data-t="tip2">Закрой ненужные приложения перед игрой.</li><li data-t="tip3">Используй стабильную сеть Wi-Fi или мобильную сеть.</li><li data-t="tip4">Подбирай чувствительность в тренировочном режиме.</li></ul></div>
+<button class="alt" onclick="telegram()">Telegram: @ungums</button></section>
 <script>
-var KEY = "Bakdaulet_legenda";
-var app = window.Android;
-function $(id){ return document.getElementById(id); }
-function show(id){
-  var list = document.querySelectorAll(".screen");
-  for (var i = 0; i < list.length; i++) list[i].classList.toggle("on", list[i].id === id);
-  window.scrollTo(0, 0);
-}
-
-// Show the animated Hello splash, then always continue to login.
-setTimeout(function(){ show("login"); }, 3600);
-
-function login(){
-  if ($("key").value.trim() === KEY) { show("main"); start(); return; }
-  $("err").textContent = "Wrong key";
-  $("box").classList.remove("shake");
-  void $("box").offsetWidth;
-  $("box").classList.add("shake");
-}
-$("key").onkeydown = function(e){ if (e.key === "Enter") login(); };
-
-
-var trainerTimer=null, trainerEnd=0, trainerHits=0, trainerShots=0;
-function placeTarget(){
-  var a=$("arena"),t=$("target"),hint=$("arenaHint");
-  var maxX=Math.max(0,a.clientWidth-58), maxY=Math.max(0,a.clientHeight-58);
-  t.style.left=Math.round(Math.random()*maxX)+"px";
-  t.style.top=Math.round(Math.random()*maxY)+"px";
-  t.style.display="block"; hint.style.display="none";
-}
-function hitTarget(){
-  if(!trainerTimer)return;
-  trainerHits++; trainerShots++; updateTrainer(); placeTarget();
-}
-function updateTrainer(){
-  $("hits").textContent=trainerHits;
-  $("accuracy").textContent=(trainerShots?Math.round(trainerHits/trainerShots*100):0)+"%";
-}
-function startTrainer(){
-  if(trainerTimer)clearInterval(trainerTimer);
-  trainerHits=0;trainerShots=0;updateTrainer();trainerEnd=Date.now()+30000;
-  $("trainerStart").disabled=true;$("trainerStart").textContent="Тренировка идёт…";
-  placeTarget();
-  trainerTimer=setInterval(function(){
-    var left=Math.max(0,Math.ceil((trainerEnd-Date.now())/1000));
-    $("trainerStatus").textContent="Осталось: "+left+" сек.";
-    if(left<=0){clearInterval(trainerTimer);trainerTimer=null;$("target").style.display="none";$("arenaHint").style.display="grid";$("arenaHint").textContent="Тренировка завершена";$("trainerStart").disabled=false;$("trainerStart").textContent="Повторить";$("trainerStatus").textContent="Результат: "+trainerHits+" попаданий за 30 секунд."}
-  },200);
-}
-
-function sens(){
-  var v = +$("drag").value;
-  $("lvl").textContent = v;
-  var rows = [["General",60],["Red dot",55],["2x scope",50],["4x scope",45],["Sniper scope",25]];
-  $("sens").innerHTML = rows.map(function(r){ return "<li>" + r[0] + ": " + Math.round(r[1] + v * 0.4) + "%</li>"; }).join("");
-}
-sens();
-function refresh(){
-  if (!app) { $("ping").textContent = "APK only"; $("ram").textContent = "APK only"; return; }
-  app.ping();
-  $("ram").textContent = app.ram();
-}
-function start(){ refresh(); setInterval(refresh, 3000); }
-function showPing(ms){ $("ping").textContent = ms < 0 ? "offline" : ms + " ms"; }
-function launchGame(p){ if (app) app.launch(p); else alert("Works in the APK"); }
-function telegram(){ if (app) app.telegram(); else window.open("https://t.me/ungums"); }
-function settings(n){ if (app) app.openSettings(n); else alert("Works in the APK"); }
-</script>
-</body>
-</html>
+var KEY="Bakdaulet_legenda",app=window.Android,trainerTimer=null,trainerEnd=0,hits=0,best=Number(localStorage.getItem("ff_best")||0),targetBorn=0;
+function $(id){return document.getElementById(id)}function show(id){document.querySelectorAll(".screen").forEach(x=>x.classList.toggle("on",x.id===id));window.scrollTo(0,0)}
+setTimeout(()=>show("login"),3600);
+function login(){if($("key").value.trim()===KEY){show("main");loadSettings();refresh();return}$("err").textContent="Неверный ключ"}
+$("key").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
+var dict={ru:{welcome:"Добро пожаловать",choose:"Выбери язык и введи ключ",enter:"Войти",subtitle:"Помощник настроек и производительности",ping:"Пинг",ram:"Свободная RAM",refresh:"Частота экрана",fpsnote:"FPS игры",fpsdesc:"FPS самой игры Android не открывает сторонним приложениям. Здесь показана частота экрана, а не FPS Free Fire.",launch:"Запуск игры",ff:"Запустить Free Fire",ffmax:"Запустить Free Fire MAX",boost:"Инструменты производительности",apps:"Открыть список приложений",wifi:"Настройки Wi-Fi",display:"Экран и частота обновления",battery:"Настройки батареи",profile:"Профиль чувствительности",overall:"Общий уровень",save:"Сохранить настройки",manual:"Это рекомендации для ручного ввода в игре. Приложение не меняет прицел или механику попаданий.",trainer:"Тренажёр реакции и прицела",hits:"Попадания",best:"Рекорд",start:"Начать тренировку",tips:"Советы",tip1:"Проверь частоту обновления экрана в системных настройках.",tip2:"Закрой ненужные приложения перед игрой.",tip3:"Используй стабильную сеть Wi-Fi или мобильную сеть.",tip4:"Подбирай чувствительность в тренировочном режиме."},kz:{welcome:"Қош келдің",choose:"Тілді таңдап, кілтті енгіз",enter:"Кіру",subtitle:"Баптау және өнімділік көмекшісі",ping:"Пинг",ram:"Бос RAM",refresh:"Экран жиілігі",fpsnote:"Ойын FPS",fpsdesc:"Android ойынның нақты FPS көрсеткішін басқа қолданбаларға бермейді. Мұнда экран жиілігі көрсетіледі.",launch:"Ойынды іске қосу",ff:"Free Fire іске қосу",ffmax:"Free Fire MAX іске қосу",boost:"Өнімділік құралдары",apps:"Қолданбалар тізімі",wifi:"Wi-Fi баптауы",display:"Экран және жаңарту жиілігі",battery:"Батарея баптауы",profile:"Сезімталдық профилі",overall:"Жалпы деңгей",save:"Баптауларды сақтау",manual:"Бұл — ойынға қолмен енгізетін ұсыныстар. Қолданба көздеуді немесе оқтың тиюін өзгертпейді.",trainer:"Реакция және көздеу жаттықтырғышы",hits:"Дәл тигізу",best:"Үздік нәтиже",start:"Жаттығуды бастау",tips:"Кеңестер",tip1:"Жүйе баптауынан экран жиілігін тексер.",tip2:"Ойын алдында қажетсіз қолданбаларды жап.",tip3:"Тұрақты Wi-Fi немесе мобильді желіні пайдалан.",tip4:"Сезімталдықты жаттығу режимінде таңда."}};
+function setLang(l){localStorage.setItem("ff_lang",l);document.documentElement.lang=l;document.querySelectorAll("[data-t]").forEach(e=>{let k=e.dataset.t;if(dict[l][k])e.textContent=dict[l][k]})}
+setLang(localStorage.getItem("ff_lang")||"ru");
+var presets={balanced:50,steady:35,fast:75};
+function applyPreset(){let p=$("preset").value;if(p!=="custom"){$("drag").value=presets[p];sens(false)}}
+function sens(manual){let v=+$("drag").value;$("lvl").textContent=v;if(manual)$("preset").value="custom";let names=["Общая","Красная точка","2x","4x","Снайперский"],base=[60,55,50,45,25];$("sens").innerHTML=names.map((n,i)=>"<div>"+n+": <b>"+Math.max(0,Math.min(100,Math.round(base[i]+(v-50)*.55)))+"</b></div>").join("");}
+function saveSettings(){localStorage.setItem("ff_sens",$("drag").value);localStorage.setItem("ff_preset",$("preset").value);$("trainerStatus").textContent="Настройки сохранены на устройстве."}
+function loadSettings(){let v=localStorage.getItem("ff_sens"),p=localStorage.getItem("ff_preset");if(v!==null)$("drag").value=v;if(p)$("preset").value=p;sens(false);$("best").textContent=best}
+function refresh(){if(!app){$("ping").textContent="—";$("ram").textContent="APK";$("hz").textContent="—";return}try{app.ping();$("ram").textContent=app.ram();$("hz").textContent=app.displayHz()+" Hz"}catch(e){$("ram").textContent="н/д"}}
+function showPing(ms){$("ping").textContent=ms<0?"offline":ms+" ms"}
+function launchGame(p){if(app)app.launch(p);else alert("Доступно в APK")}
+function settings(n){if(app)app.openSettings(n)}
+function telegram(){if(app)app.telegram();else window.open("https://t.me/ungums")}
+function moveTarget(){let a=$("arena"),t=$("target"),maxX=Math.max(0,a.clientWidth-50),maxY=Math.max(0,a.clientHeight-50);t.style.left=Math.round(Math.random()*maxX)+"px";t.style.top=Math.round(Math.random()*maxY)+"px";t.style.display="block";$("arenaHint").style.display="none";targetBorn=Date.now()}
+function hitTarget(){if(!trainerTimer)return;hits++;best=Math.max(best,hits);$("hits").textContent=hits;$("best").textContent=best;localStorage.setItem("ff_best",best);moveTarget()}
+function startTrainer(){if(trainerTimer)clearInterval(trainerTimer);hits=0;$("hits").textContent="0";$("trainerStart").disabled=true;$("trainerStart").textContent="Тренировка идёт…";trainerEnd=Date.now()+30000;moveTarget();trainerTimer=setInterval(()=>{let s=Math.max(0,Math.ceil((trainerEnd-Date.now())/1000));$("trainerStatus").textContent="Осталось: "+s+" сек.";if(!s){clearInterval(trainerTimer);trainerTimer=null;$("target").style.display="none";$("arenaHint").style.display="grid";$("arenaHint").textContent="Готово! Попаданий: "+hits;$("trainerStart").disabled=false;$("trainerStart").textContent="Повторить"}} ,200)}
+sens(false);$("best").textContent=best;
+</script></body></html>
