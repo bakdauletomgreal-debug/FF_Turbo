@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
@@ -57,10 +57,10 @@ li{margin:8px 0 0 18px;color:#c9c9dd;line-height:1.4}
 <section id="login" class="screen">
   <svg class="avatar" viewBox="0 0 108 108"><rect width="108" height="108" rx="54" fill="#12081f"/><path fill="#ffb800" d="M62 14L28 60H50L44 94L82 45H59Z"/></svg>
   <h1>FF TURBO</h1>
-  <p class="sub">Enter your access key</p>
+  <p class="sub">Введи ключ доступа</p>
   <div class="card" id="box">
-    <input id="key" type="password" placeholder="Access key" autocomplete="off">
-    <button onclick="login()">Unlock</button>
+    <input id="key" type="password" placeholder="Ключ доступа" autocomplete="off">
+    <button onclick="login()">Войти</button>
     <p id="err"></p>
   </div>
   <button class="alt" onclick="telegram()">Telegram: @ungums</button>
@@ -72,33 +72,33 @@ li{margin:8px 0 0 18px;color:#c9c9dd;line-height:1.4}
   <h1>FF TURBO</h1>
   <p class="sub">FF Turbo - лучший усилитель</p>
   <div class="row">
-    <div class="card">Internet ping<div class="val" id="ping">--</div></div>
-    <div class="card">Free RAM<div class="val" id="ram">--</div></div>
+    <div class="card">Пинг интернета<div class="val" id="ping">--</div></div>
+    <div class="card">Свободная RAM<div class="val" id="ram">--</div></div>
   </div>
   <div class="card">
-    <button onclick="launchGame('com.dts.freefireth')">Play Free Fire</button>
-    <button class="gap" onclick="launchGame('com.dts.freefiremax')">Play Free Fire MAX</button>
+    <button onclick="launchGame('com.dts.freefireth')">Запустить Free Fire</button>
+    <button class="gap" onclick="launchGame('com.dts.freefiremax')">Запустить Free Fire MAX</button>
   </div>
   <div class="card">
     <b>Усилитель производительности</b>
     <button class="alt gap" onclick="settings('apps')">Закрыть тяжёлые приложения</button>
     <button class="alt gap" onclick="settings('wifi')">Настройки Wi-Fi</button>
-    <button class="alt gap" onclick="settings('display')">Display and refresh rate</button>
+    <button class="alt gap" onclick="settings('display')">Настройки экрана и частоты</button>
     <button class="alt gap" onclick="settings('battery')">Отключить энергосбережение</button>
   </div>
   <div class="card">
-    <b>Drag sensitivity helper: <span id="lvl">50</span></b>
+    <b>Помощник чувствительности: <span id="lvl">50</span></b>
     <input type="range" min="0" max="99" value="50" id="drag" oninput="sens()">
     <div id="sens"></div>
-    <p class="sub">Starting points as % of the in-game maximum. Set them yourself in the game settings, then test in Training. This does not change the game or guarantee headshots.</p>
+    <p class="sub">Значения для ручной установки в настройках игры. FF Turbo не меняет механику попаданий.</p>
   </div>
   <div class="card">
-    <b>Headshot practice</b>
+    <b>Тренировка реакции и прицела</b>
     <ul>
-      <li>Keep the crosshair at head height while moving.</li>
-      <li>Drag the fire button up in one short, smooth motion.</li>
-      <li>Change sensitivity by 5 points at a time, then test it.</li>
-      <li>Train 10 minutes in Training mode before ranked.</li>
+      <li>Держи прицел на уровне верхней части модели.</li>
+      <li>Делай короткое плавное движение при наведении.</li>
+      <li>Проверяй настройки в тренировочном режиме.</li>
+      <li>Тренируй точность перед рейтинговыми матчами.</li>
     </ul>
   </div>
   <button class="alt" onclick="telegram()">Telegram: @ungums</button>
@@ -128,7 +128,35 @@ function login(){
 }
 $("key").onkeydown = function(e){ if (e.key === "Enter") login(); };
 
-function sens(){
+
+var trainerTimer=null, trainerEnd=0, trainerHits=0, trainerShots=0;
+function placeTarget(){
+  var a=$("arena"),t=$("target"),hint=$("arenaHint");
+  var maxX=Math.max(0,a.clientWidth-58), maxY=Math.max(0,a.clientHeight-58);
+  t.style.left=Math.round(Math.random()*maxX)+"px";
+  t.style.top=Math.round(Math.random()*maxY)+"px";
+  t.style.display="block"; hint.style.display="none";
+}
+function hitTarget(){
+  if(!trainerTimer)return;
+  trainerHits++; trainerShots++; updateTrainer(); placeTarget();
+}
+function updateTrainer(){
+  $("hits").textContent=trainerHits;
+  $("accuracy").textContent=(trainerShots?Math.round(trainerHits/trainerShots*100):0)+"%";
+}
+function startTrainer(){
+  if(trainerTimer)clearInterval(trainerTimer);
+  trainerHits=0;trainerShots=0;updateTrainer();trainerEnd=Date.now()+30000;
+  $("trainerStart").disabled=true;$("trainerStart").textContent="Тренировка идёт…";
+  placeTarget();
+  trainerTimer=setInterval(function(){
+    var left=Math.max(0,Math.ceil((trainerEnd-Date.now())/1000));
+    $("trainerStatus").textContent="Осталось: "+left+" сек.";
+    if(left<=0){clearInterval(trainerTimer);trainerTimer=null;$("target").style.display="none";$("arenaHint").style.display="grid";$("arenaHint").textContent="Тренировка завершена";$("trainerStart").disabled=false;$("trainerStart").textContent="Повторить";$("trainerStatus").textContent="Результат: "+trainerHits+" попаданий за 30 секунд."}
+  },200);
+}
+\nfunction sens(){
   var v = +$("drag").value;
   $("lvl").textContent = v;
   var rows = [["General",60],["Red dot",55],["2x scope",50],["4x scope",45],["Sniper scope",25]];
