@@ -51,7 +51,7 @@ li{margin:8px 0 0 18px;color:#c9c9dd;line-height:1.4}
     </linearGradient></defs>
     <path pathLength="1" d="M20 150C55 125 95 65 90 42C85 25 68 45 66 85L60 150C68 112 88 95 101 101C114 110 95 150 116 150C132 150 148 137 162 126C182 112 180 96 167 98C148 102 140 150 173 150C196 150 215 122 232 90C248 55 248 35 234 39C218 45 212 110 219 137C225 158 246 150 260 134C282 108 302 58 296 42C289 26 272 50 270 95C268 135 275 150 291 150C309 150 318 122 338 108C355 96 376 104 372 124C368 148 340 157 331 142C322 126 337 102 357 103C366 104 370 118 402 110"/>
   </svg>
-  <p class="hint">Tap to continue</p>
+  <p class="hint">Переход на экран входа…</p>
 </section>
 
 <section id="login" class="screen">
@@ -117,7 +117,7 @@ function show(id){
 var left = false;
 function leaveHello(){ if (!left) { left = true; show("login"); } }
 $("hello").onclick = leaveHello;
-setTimeout(leaveHello, 5000);
+setTimeout(leaveHello, 2500);
 
 function login(){
   if ($("key").value.trim() === KEY) { show("main"); start(); return; }
@@ -156,7 +156,8 @@ function startTrainer(){
     if(left<=0){clearInterval(trainerTimer);trainerTimer=null;$("target").style.display="none";$("arenaHint").style.display="grid";$("arenaHint").textContent="Тренировка завершена";$("trainerStart").disabled=false;$("trainerStart").textContent="Повторить";$("trainerStatus").textContent="Результат: "+trainerHits+" попаданий за 30 секунд."}
   },200);
 }
-\nfunction sens(){
+
+function sens(){
   var v = +$("drag").value;
   $("lvl").textContent = v;
   var rows = [["General",60],["Red dot",55],["2x scope",50],["4x scope",45],["Sniper scope",25]];
