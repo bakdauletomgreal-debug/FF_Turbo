@@ -41,10 +41,12 @@ li{margin:7px 0;color:#ccc} .pill{display:inline-block;padding:5px 9px;backgroun
 <p id="challenge" class="muted">Нажми, чтобы получить игровое задание.</p>
 <div class="row"><button class="alt" onclick="setTheme('violet')">Фиолетовая тема</button><button class="alt" onclick="setTheme('fire')">Огненная тема</button></div>
 </div>
+<div class="card"><b>📖 Полный офлайн-справочник</b><p class="muted">Подробное руководство хранится внутри APK и открывается без сети.</p><button onclick="openGuide()">Открыть справочник</button></div>
 <div class="card"><b>📚 Офлайн-советы</b><p class="muted">Подборка полезных настроек — работает без интернета.</p><div id="offlineTips"></div><button class="alt" onclick="nextTip()">Следующий совет</button></div>
 <div class="card"><b data-t="trainer">Тренажёр реакции и прицела</b><div class="row"><div class="stat"><span data-t="hits">Попадания</span><div class="val" id="hits">0</div></div><div class="stat"><span data-t="best">Рекорд</span><div class="val" id="best">0</div></div></div><p id="trainerStatus" class="muted">30 секунд — нажимай на появляющуюся мишень.</p><div class="targetArea" id="arena"><div id="arenaHint">Нажми «Начать тренировку»</div><button id="target" aria-label="target" onclick="hitTarget()"></button></div><button id="trainerStart" onclick="startTrainer()" data-t="start">Начать тренировку</button></div>
 <div class="card"><b data-t="tips">Советы</b><ul><li data-t="tip1">Проверь частоту обновления экрана в системных настройках.</li><li data-t="tip2">Закрой ненужные приложения перед игрой.</li><li data-t="tip3">Используй стабильную сеть Wi-Fi или мобильную сеть.</li><li data-t="tip4">Подбирай чувствительность в тренировочном режиме.</li></ul></div>
 <button class="alt" onclick="telegram()">Telegram: @ungums</button></section>
+<div id="guideModal" style="display:none;position:fixed;inset:0;background:#080812f5;z-index:20;padding:18px;overflow:auto"><button onclick="closeGuide()">Закрыть ✕</button><pre id="guideText" style="white-space:pre-wrap;overflow-wrap:anywhere;color:#eee;font:14px/1.55 system-ui"></pre></div>
 <script>
 var KEY="Bakdaulet_legenda",app=window.Android,trainerTimer=null,trainerEnd=0,hits=0,best=Number(localStorage.getItem("ff_best")||0),targetBorn=0;
 function $(id){return document.getElementById(id)}function show(id){document.querySelectorAll(".screen").forEach(x=>x.classList.toggle("on",x.id===id));window.scrollTo(0,0)}
