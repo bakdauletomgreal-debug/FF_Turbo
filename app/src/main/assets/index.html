@@ -44,7 +44,13 @@ li{margin:7px 0;color:#ccc} .pill{display:inline-block;padding:5px 9px;backgroun
 <div class="card"><b>📖 Полный офлайн-справочник</b><p class="muted">Подробное руководство хранится внутри APK и открывается без сети.</p><button onclick="openGuide()">Открыть справочник</button></div>
 <div class="card"><b>📚 Офлайн-советы</b><p class="muted">Подборка полезных настроек — работает без интернета.</p><div id="offlineTips"></div><button class="alt" onclick="nextTip()">Следующий совет</button></div>
 <div class="card"><b data-t="trainer">Тренажёр реакции и прицела</b><div class="row"><div class="stat"><span data-t="hits">Попадания</span><div class="val" id="hits">0</div></div><div class="stat"><span data-t="best">Рекорд</span><div class="val" id="best">0</div></div></div><p id="trainerStatus" class="muted">30 секунд — нажимай на появляющуюся мишень.</p><div class="targetArea" id="arena"><div id="arenaHint">Нажми «Начать тренировку»</div><button id="target" aria-label="target" onclick="hitTarget()"></button></div><button id="trainerStart" onclick="startTrainer()" data-t="start">Начать тренировку</button></div>
-<div class="card"><b data-t="tips">Советы</b><ul><li data-t="tip1">Проверь частоту обновления экрана в системных настройках.</li><li data-t="tip2">Закрой ненужные приложения перед игрой.</li><li data-t="tip3">Используй стабильную сеть Wi-Fi или мобильную сеть.</li><li data-t="tip4">Подбирай чувствительность в тренировочном режиме.</li></ul></div>
+
+<div class="card"><b>🎯 Drag Control — тренировка протяжки</b>
+<p class="muted">Удерживай мишень пальцем и веди её за движущейся точкой. Тренирует плавность свайпа и контроль пальца.</p>
+<div class="row"><div class="stat"><span>Удержание</span><div class="val" id="dragScore">0%</div></div><div class="stat"><span>Попытки</span><div class="val" id="dragAttempts">0</div></div></div>
+<div class="targetArea" id="dragArena" style="touch-action:none"><div id="dragHint" style="position:absolute;inset:0;display:grid;place-items:center;color:#aaa;text-align:center;padding:18px">Нажми «Старт», затем веди палец за точкой</div><div id="dragDot" style="display:none;position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 0 14px #fff;pointer-events:none"></div><div id="dragRing" style="display:none;position:absolute;width:58px;height:58px;border:3px solid #ffb84d;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none"></div></div>
+<button onclick="startDragDrill()" id="dragStart">Старт — 20 секунд</button><p class="muted" id="dragStatus">Проверь, насколько ровно ведёшь палец.</p>
+</div><div class="card"><b data-t="tips">Советы</b><ul><li data-t="tip1">Проверь частоту обновления экрана в системных настройках.</li><li data-t="tip2">Закрой ненужные приложения перед игрой.</li><li data-t="tip3">Используй стабильную сеть Wi-Fi или мобильную сеть.</li><li data-t="tip4">Подбирай чувствительность в тренировочном режиме.</li></ul></div>
 <button class="alt" onclick="telegram()">Telegram: @ungums</button></section>
 <div id="guideModal" style="display:none;position:fixed;inset:0;background:#080812f5;z-index:20;padding:18px;overflow:auto"><button onclick="closeGuide()">Закрыть ✕</button><pre id="guideText" style="white-space:pre-wrap;overflow-wrap:anywhere;color:#eee;font:14px/1.55 system-ui"></pre></div>
 <script>
@@ -92,6 +98,31 @@ function telegram(){if(app)app.telegram();else window.open("https://t.me/ungums"
 function moveTarget(){let a=$("arena"),t=$("target"),maxX=Math.max(0,a.clientWidth-50),maxY=Math.max(0,a.clientHeight-50);t.style.left=Math.round(Math.random()*maxX)+"px";t.style.top=Math.round(Math.random()*maxY)+"px";t.style.display="block";$("arenaHint").style.display="none";targetBorn=Date.now()}
 function hitTarget(){if(!trainerTimer)return;hits++;best=Math.max(best,hits);$("hits").textContent=hits;$("best").textContent=best;localStorage.setItem("ff_best",best);moveTarget()}
 function startTrainer(){if(trainerTimer)clearInterval(trainerTimer);hits=0;$("hits").textContent="0";$("trainerStart").disabled=true;$("trainerStart").textContent="Тренировка идёт…";trainerEnd=Date.now()+30000;moveTarget();trainerTimer=setInterval(()=>{let s=Math.max(0,Math.ceil((trainerEnd-Date.now())/1000));$("trainerStatus").textContent="Осталось: "+s+" сек.";if(!s){clearInterval(trainerTimer);trainerTimer=null;$("target").style.display="none";$("arenaHint").style.display="grid";$("arenaHint").textContent="Готово! Попаданий: "+hits;$("trainerStart").disabled=false;$("trainerStart").textContent="Повторить"}} ,200)}
+
+var dragActive=false,dragUntil=0,dragFrame=null,dragDown=false,dragAttempts=0,dragHits=0,dragLast=0,dragLoop=0;
+function startDragDrill(){
+ dragActive=true;dragDown=false;dragAttempts=0;dragHits=0;dragLast=0;dragUntil=Date.now()+20000;
+ $("dragAttempts").textContent="0";$("dragScore").textContent="0%";$("dragHint").style.display="none";$("dragDot").style.display="block";$("dragRing").style.display="block";$("dragStart").disabled=true;
+ $("dragStatus").textContent="Коснись кольца и удерживай палец на движущейся точке.";
+ dragLoop=setInterval(()=>{
+  if(!dragActive)return;
+  if(Date.now()>=dragUntil){endDragDrill();return}
+  let a=$("dragArena"),x=18+Math.random()*(a.clientWidth-36),y=18+Math.random()*(a.clientHeight-36);
+  $("dragDot").style.left=x+"px";$("dragDot").style.top=y+"px";
+ },650);
+}
+function endDragDrill(){
+ dragActive=false;clearInterval(dragLoop);$("dragDot").style.display="none";$("dragRing").style.display="none";$("dragHint").style.display="grid";$("dragHint").textContent="Тренировка завершена";
+ $("dragStart").disabled=false;let pct=dragAttempts?Math.round(dragHits/dragAttempts*100):0;
+ $("dragStatus").textContent="Результат: "+pct+"% контроля. Попадания в зону: "+dragHits+" из "+dragAttempts+".";
+}
+(function(){
+ let a=$("dragArena"),ring=$("dragRing");
+ function pos(e){let r=a.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+ a.addEventListener("pointerdown",e=>{if(!dragActive)return;e.preventDefault();a.setPointerCapture(e.pointerId);dragDown=true;let p=pos(e);ring.style.left=p.x+"px";ring.style.top=p.y+"px";dragAttempts++;$("dragAttempts").textContent=dragAttempts;});
+ a.addEventListener("pointermove",e=>{if(!dragActive||!dragDown)return;let p=pos(e),dx=p.x-(parseFloat($("dragDot").style.left)||0),dy=p.y-(parseFloat($("dragDot").style.top)||0);if(Math.hypot(dx,dy)<38){dragHits++;$("dragScore").textContent=Math.round(dragHits/Math.max(1,dragAttempts)*100)+"%";}});
+ function up(){dragDown=false}a.addEventListener("pointerup",up);a.addEventListener("pointercancel",up);
+})();
 function toggleTwix(which){
  let anti=which==="anti",key=anti?"ff_twix_anti":"ff_twix_opt",panel=$(anti?"antiPanel":"optPanel"),btn=$(anti?"antiToggle":"optToggle");
  let active=localStorage.getItem(key)==="1"?false:true;
