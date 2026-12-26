@@ -84,6 +84,19 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public String getGuide() {
+            StringBuilder result = new StringBuilder();
+            try (java.io.BufferedReader reader = new java.io.BufferedReader(
+                    new java.io.InputStreamReader(getAssets().open("turbo_guide.txt"), "UTF-8"))) {
+                String line;
+                while ((line = reader.readLine()) != null) result.append(line).append("\\n");
+            } catch (Exception e) {
+                return "Не удалось открыть офлайн-справочник.";
+            }
+            return result.toString();
+        }
+
+        @JavascriptInterface
         public String battery() {
             android.content.IntentFilter filter = new android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED);
             android.content.Intent status = registerReceiver(null, filter);
