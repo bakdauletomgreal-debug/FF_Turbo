@@ -18,6 +18,13 @@ li{margin:7px 0;color:#ccc} .pill{display:inline-block;padding:5px 9px;backgroun
 <section id="main" class="screen"><h1>FF TURBO</h1><p class="sub" data-t="subtitle">Помощник настроек и производительности</p>
 <div class="row"><div class="card stat"><span data-t="ping">Пинг</span><div class="val" id="ping">--</div></div><div class="card stat"><span data-t="ram">Свободная RAM</span><div class="val" id="ram">--</div></div></div>
 <div class="card"><div class="row"><div class="stat"><span data-t="refresh">Частота экрана</span><div class="val" id="hz">--</div></div><div class="stat"><span data-t="fpsnote">FPS игры</span><div class="val">—</div></div></div><p class="muted" data-t="fpsdesc">FPS самой игры Android не открывает сторонним приложениям. Здесь показана частота экрана, а не FPS Free Fire.</p></div>
+<div class="card"><b>⚡ Автоподготовка к игре</b>
+<p class="muted">Проверяет энергосбережение, свободную RAM и тепловое состояние телефона. Не закрывает приложения и не меняет файлы Free Fire.</p>
+<button onclick="prepareForGame()">Проверить и подготовить</button>
+<p class="muted" id="prepStatus">Проверка ещё не запускалась.</p>
+<button class="alt" onclick="settings('battery')">Настройки энергосбережения</button>
+<button class="alt" onclick="settings('display')">Настройки частоты экрана</button>
+</div>
 <div class="card"><b data-t="launch">Запуск игры</b><button onclick="launchGame('com.dts.freefireth')" data-t="ff">Запустить Free Fire</button><button class="alt" onclick="launchGame('com.dts.freefiremax')" data-t="ffmax">Запустить Free Fire MAX</button></div>
 <div class="card"><b data-t="boost">Инструменты производительности</b><button class="alt" onclick="settings('apps')" data-t="apps">Открыть список приложений</button><button class="alt" onclick="settings('wifi')" data-t="wifi">Настройки Wi-Fi</button><button class="alt" onclick="settings('display')" data-t="display">Экран и частота обновления</button><button class="alt" onclick="settings('battery')" data-t="battery">Настройки батареи</button></div>
 <div class="card"><b data-t="profile">Профиль чувствительности</b><select id="preset" onchange="applyPreset()"><option value="balanced">Сбалансированный</option><option value="steady">Плавный контроль</option><option value="fast">Быстрый отклик</option><option value="custom">Пользовательский</option></select><label><span data-t="overall">Общий уровень</span>: <b id="lvl">50</b></label><input type="range" min="0" max="100" value="50" id="drag" oninput="sens(true)"><div id="sens"></div><button class="alt" onclick="saveSettings()" data-t="save">Сохранить настройки</button><p class="muted" data-t="manual">Это рекомендации для ручного ввода в игре. Приложение не меняет прицел или механику попаданий.</p></div>
@@ -214,6 +221,22 @@ function nextTip(){tipIndex=(tipIndex+1)%offlineAdvice.length;$("offlineTips").t
 function loadExtra(){let t=localStorage.getItem("ff_theme")||"violet";document.body.classList.toggle("fireTheme",t==="fire");$("soundBtn").textContent="Звук: выкл.";nextTip();refreshDevice()}
 function refresh(){if(!app){$("ping").textContent="—";$("ram").textContent="APK";$("hz").textContent="—";return}try{app.ping();$("ram").textContent=app.ram();$("hz").textContent=app.displayHz()+" Hz"}catch(e){$("ram").textContent="н/д"}}
 function showPing(ms){$("ping").textContent=ms<0?"offline":ms+" ms"}
+function prepareForGame(){
+ const out=$("prepStatus");
+ if(!app){out.textContent="Проверка доступна в установленном APK.";return}
+ try{
+  const parts=app.powerStatus().split("|"), saver=parts[0]==="saver", thermal=parts[1], free=Number(parts[2]);
+  let lines=[];
+  lines.push("Свободная RAM: "+parts[2]+" ГБ.");
+  lines.push("Энергосбережение: "+(saver?"включено":"выключено")+".");
+  lines.push("Температурное состояние: "+({normal:"нормальное",moderate:"умеренное",high:"повышенное",critical:"критическое",unknown:"нет данных"}[thermal]||thermal)+".");
+  if(saver)lines.push("Открой настройки батареи и выключи энергосбережение, если это безопасно для заряда.");
+  if(thermal==="high"||thermal==="critical")lines.push("Телефон перегрет: дай ему остыть перед игрой.");
+  if(free<1)lines.push("Свободной RAM мало: закрой ненужные приложения обычным способом.");
+  if(!saver&&thermal!=="high"&&thermal!=="critical"&&free>=1)lines.push("Явных ограничений не обнаружено.");
+  out.textContent=lines.join(" ");
+ }catch(e){out.textContent="Не удалось проверить состояние устройства."}
+}
 function launchGame(p){if(app)app.launch(p);else alert("Доступно в APK")}
 function settings(n){if(app)app.openSettings(n)}
 function telegram(){if(app)app.telegram();else window.open("https://t.me/ungums")}
