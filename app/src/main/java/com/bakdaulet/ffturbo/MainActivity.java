@@ -5,6 +5,7 @@ import android.app.ActivityManager;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.BatteryManager;
+import android.os.PowerManager;
 import android.os.Build;
 import android.os.Environment;
 import android.os.StatFs;
@@ -67,6 +68,23 @@ public class MainActivity extends Activity {
                     Toast.makeText(MainActivity.this, "Telegram: @ungums", Toast.LENGTH_LONG).show();
                 }
             });
+        }
+
+
+        @JavascriptInterface
+        public String powerStatus() {
+            PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+            boolean saver = pm != null && pm.isPowerSaveMode();
+            String thermal = "unknown";
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && pm != null) {
+                int t = pm.getCurrentThermalStatus();
+                thermal = t >= 4 ? "critical" : t >= 3 ? "high" : t >= 2 ? "moderate" : "normal";
+            }
+            ActivityManager.MemoryInfo m = new ActivityManager.MemoryInfo();
+            ((ActivityManager) getSystemService(ACTIVITY_SERVICE)).getMemoryInfo(m);
+            double free = m.availMem / 1073741824.0;
+            return (saver ? "saver" : "normal") + "|" + thermal + "|" +
+                    String.format(java.util.Locale.US, "%.1f", free);
         }
 
         @JavascriptInterface
