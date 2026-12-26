@@ -4,6 +4,10 @@ import android.app.Activity;
 import android.app.ActivityManager;
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.BatteryManager;
+import android.os.Build;
+import android.os.Environment;
+import android.os.StatFs;
 import android.provider.Settings;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
@@ -77,6 +81,33 @@ public class MainActivity extends Activity {
         public String displayHz() {
             float rate = getWindowManager().getDefaultDisplay().getRefreshRate();
             return String.format(java.util.Locale.US, "%.0f", rate);
+        }
+
+        @JavascriptInterface
+        public String battery() {
+            android.content.IntentFilter filter = new android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED);
+            android.content.Intent status = registerReceiver(null, filter);
+            if (status == null) return "н/д";
+            int level = status.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
+            int scale = status.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
+            int percent = scale > 0 ? Math.round(level * 100f / scale) : -1;
+            int plugged = status.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0);
+            return percent + "%" + (plugged != 0 ? " ⚡" : "");
+        }
+
+        @JavascriptInterface
+        public String storage() {
+            try {
+                StatFs stat = new StatFs(Environment.getDataDirectory().getPath());
+                double free = stat.getAvailableBytes() / 1073741824.0;
+                double total = stat.getTotalBytes() / 1073741824.0;
+                return String.format(java.util.Locale.US, "%.1f / %.1f GB", free, total);
+            } catch (Exception e) { return "н/д"; }
+        }
+
+        @JavascriptInterface
+        public String device() {
+            return Build.MANUFACTURER + " " + Build.MODEL + " • Android " + Build.VERSION.RELEASE;
         }
 
         @JavascriptInterface
