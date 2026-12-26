@@ -89,7 +89,7 @@ public class MainActivity extends Activity {
             try (java.io.BufferedReader reader = new java.io.BufferedReader(
                     new java.io.InputStreamReader(getAssets().open("turbo_guide.txt"), "UTF-8"))) {
                 String line;
-                while ((line = reader.readLine()) != null) result.append(line).append("\\n");
+                while ((line = reader.readLine()) != null) result.append(line).append("\n");
             } catch (Exception e) {
                 return "Не удалось открыть офлайн-справочник.";
             }
