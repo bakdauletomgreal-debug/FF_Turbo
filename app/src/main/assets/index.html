@@ -9,7 +9,7 @@
 .sub{text-align:center;color:#a1a1ba;margin:6px 0 20px}.card{background:#ffffff0d;border:1px solid #ffffff20;border-radius:18px;padding:15px;margin:12px 0}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{text-align:center}.val{font-size:21px;font-weight:800;margin-top:5px}
 button,select,input{width:100%;border:0;border-radius:12px;padding:13px;font-size:15px;color:#fff}button{background:linear-gradient(90deg,#ff3d71,#ff7900);font-weight:700;margin-top:8px}button:active{transform:scale(.98)}button.alt{background:#ffffff18}input,select{background:#ffffff18;margin:7px 0}input[type=range]{padding:8px;accent-color:#ff5574}select option{color:#111}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tag{font-size:12px;color:#aaa}.targetArea{height:210px;position:relative;overflow:hidden;border-radius:14px;background:radial-gradient(circle at center,#25203b,#11111c);margin-top:12px;border:1px solid #ffffff20}
-#target{display:none;position:absolute;width:48px;height:48px;border-radius:50%;border:5px solid #ffb84d;background:#ff3d71;box-shadow:0 0 18px #ff3d71}
+body.fireTheme{background:#160907}body.fireTheme .blob.b1{background:#ff6a00}body.fireTheme .blob.b2{background:#ff1744}body.fireTheme h1{background:linear-gradient(90deg,#ff6a00,#ffe600);-webkit-background-clip:text}#target{display:none;position:absolute;width:48px;height:48px;border-radius:50%;border:5px solid #ffb84d;background:#ff3d71;box-shadow:0 0 18px #ff3d71}
 #arenaHint{position:absolute;inset:0;display:grid;place-items:center;color:#aaa;text-align:center;padding:20px}
 li{margin:7px 0;color:#ccc} .pill{display:inline-block;padding:5px 9px;background:#ffffff18;border-radius:20px;font-size:12px}
 </style></head><body><div class="blob b1"></div><div class="blob b2"></div>
@@ -32,6 +32,16 @@ li{margin:7px 0;color:#ccc} .pill{display:inline-block;padding:5px 9px;backgroun
 </div>
 <p class="muted" id="twixStatus">Настройки TWIX сохраняются на устройстве.</p>
 </div>
+<div class="card"><b>📱 Состояние устройства</b>
+<div class="row"><div class="stat"><span>Батарея</span><div class="val" id="battery">--</div></div><div class="stat"><span>Память устройства</span><div class="val" id="storage">--</div></div></div>
+<p class="muted" id="deviceInfo">Информация об устройстве загружается…</p><button class="alt" onclick="refreshDevice()">Обновить данные</button></div>
+<div class="card"><b>⚡ Быстрая диагностика</b><p class="muted">Проверка доступности сети и времени соединения.</p><div class="row"><button onclick="runDiagnostics()">Проверить сеть</button><button class="alt" onclick="refresh()">Обновить показатели</button></div><p class="muted" id="diagResult">Проверка ещё не запускалась.</p></div>
+<div class="card"><b>🎮 Приколюхи</b>
+<div class="row"><button class="alt" id="soundBtn" onclick="toggleSound()">Звук: выкл.</button><button class="alt" onclick="dailyChallenge()">Случайное задание</button></div>
+<p id="challenge" class="muted">Нажми, чтобы получить игровое задание.</p>
+<div class="row"><button class="alt" onclick="setTheme('violet')">Фиолетовая тема</button><button class="alt" onclick="setTheme('fire')">Огненная тема</button></div>
+</div>
+<div class="card"><b>📚 Офлайн-советы</b><p class="muted">Подборка полезных настроек — работает без интернета.</p><div id="offlineTips"></div><button class="alt" onclick="nextTip()">Следующий совет</button></div>
 <div class="card"><b data-t="trainer">Тренажёр реакции и прицела</b><div class="row"><div class="stat"><span data-t="hits">Попадания</span><div class="val" id="hits">0</div></div><div class="stat"><span data-t="best">Рекорд</span><div class="val" id="best">0</div></div></div><p id="trainerStatus" class="muted">30 секунд — нажимай на появляющуюся мишень.</p><div class="targetArea" id="arena"><div id="arenaHint">Нажми «Начать тренировку»</div><button id="target" aria-label="target" onclick="hitTarget()"></button></div><button id="trainerStart" onclick="startTrainer()" data-t="start">Начать тренировку</button></div>
 <div class="card"><b data-t="tips">Советы</b><ul><li data-t="tip1">Проверь частоту обновления экрана в системных настройках.</li><li data-t="tip2">Закрой ненужные приложения перед игрой.</li><li data-t="tip3">Используй стабильную сеть Wi-Fi или мобильную сеть.</li><li data-t="tip4">Подбирай чувствительность в тренировочном режиме.</li></ul></div>
 <button class="alt" onclick="telegram()">Telegram: @ungums</button></section>
@@ -48,7 +58,47 @@ var presets={balanced:50,steady:35,fast:75};
 function applyPreset(){let p=$("preset").value;if(p!=="custom"){$("drag").value=presets[p];sens(false)}}
 function sens(manual){let v=+$("drag").value;$("lvl").textContent=v;if(manual)$("preset").value="custom";let names=["Общая","Красная точка","2x","4x","Снайперский"],base=[60,55,50,45,25];$("sens").innerHTML=names.map((n,i)=>"<div>"+n+": <b>"+Math.max(0,Math.min(100,Math.round(base[i]+(v-50)*.55)))+"</b></div>").join("");}
 function saveSettings(){localStorage.setItem("ff_sens",$("drag").value);localStorage.setItem("ff_preset",$("preset").value);$("trainerStatus").textContent="Настройки сохранены на устройстве."}
-function loadSettings(){let v=localStorage.getItem("ff_sens"),p=localStorage.getItem("ff_preset");if(v!==null)$("drag").value=v;if(p)$("preset").value=p;sens(false);$("best").textContent=best;loadTwix()}
+function loadSettings(){let v=localStorage.getItem("ff_sens"),p=localStorage.getItem("ff_preset");if(v!==null)$("drag").value=v;if(p)$("preset").value=p;
+var soundOn=false,audioCtx=null,tipIndex=0;
+var offlineAdvice=[
+"Поставь частоту экрана на максимальное доступное значение в системных настройках.",
+"Перед матчем закрой приложения, которые активно используют сеть.",
+"Не играй во время установки обновлений и загрузки больших файлов.",
+"Для стабильного соединения выбери сеть с хорошим сигналом.",
+"Отключи автоматическую яркость, если она мешает видеть экран.",
+"Настрой чувствительность постепенно и проверяй её в тренировке.",
+"Сохраняй один профиль настроек, чтобы легко вернуться к привычному управлению.",
+"Делай короткие перерывы между длительными игровыми сессиями.",
+"Проверь, не включён ли режим энергосбережения перед игрой.",
+"Не устанавливай неизвестные APK, обещающие бесплатные преимущества."
+];
+function refreshDevice(){
+ if(!app){$("battery").textContent="APK";$("storage").textContent="APK";$("deviceInfo").textContent="Данные доступны в установленной версии.";return}
+ try{$("battery").textContent=app.battery();$("storage").textContent=app.storage();$("deviceInfo").textContent=app.device()}catch(e){$("deviceInfo").textContent="Не удалось получить сведения."}
+}
+function runDiagnostics(){
+ $("diagResult").textContent="Проверяем соединение…";
+ if(!app){$("diagResult").textContent="Проверка доступна в APK.";return}
+ app.ping();
+ setTimeout(()=>{$("diagResult").textContent="Результат: "+$("ping").textContent+" (проверка доступности сервера)."},2400);
+}
+function beep(freq=650){
+ if(!soundOn)return;
+ try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=freq;g.gain.value=.045;o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.09)}catch(e){}
+}
+function toggleSound(){soundOn=!soundOn;$("soundBtn").textContent="Звук: "+(soundOn?"вкл.":"выкл.");beep(880)}
+function dailyChallenge(){
+ let tasks=["Попади по 15 мишеням в тренажёре.","Проведи тренировку реакции два раза.","Попробуй профиль «Плавный контроль».","Проверь качество соединения перед матчем.","Сохрани свой текущий профиль чувствительности.","Сделай перерыв и вернись с новым рекордом."];
+ $("challenge").textContent="Задание: "+tasks[Math.floor(Math.random()*tasks.length)];beep(540)
+}
+function setTheme(t){
+ document.body.classList.toggle("fireTheme",t==="fire");
+ localStorage.setItem("ff_theme",t);beep(720)
+}
+function nextTip(){tipIndex=(tipIndex+1)%offlineAdvice.length;$("offlineTips").textContent=(tipIndex+1)+"/"+offlineAdvice.length+". "+offlineAdvice[tipIndex];beep(500)}
+function loadExtra(){let t=localStorage.getItem("ff_theme")||"violet";setTheme(t);$("soundBtn").textContent="Звук: "+(soundOn?"вкл.":"выкл.");nextTip();refreshDevice()}
+
+sens(false);$("best").textContent=best;loadTwix()}
 function refresh(){if(!app){$("ping").textContent="—";$("ram").textContent="APK";$("hz").textContent="—";return}try{app.ping();$("ram").textContent=app.ram();$("hz").textContent=app.displayHz()+" Hz"}catch(e){$("ram").textContent="н/д"}}
 function showPing(ms){$("ping").textContent=ms<0?"offline":ms+" ms"}
 function launchGame(p){if(app)app.launch(p);else alert("Доступно в APK")}
