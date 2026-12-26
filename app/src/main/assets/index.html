@@ -50,6 +50,17 @@ li{margin:7px 0;color:#ccc} .pill{display:inline-block;padding:5px 9px;backgroun
 <div class="row"><div class="stat"><span>Удержание</span><div class="val" id="dragScore">0%</div></div><div class="stat"><span>Попытки</span><div class="val" id="dragAttempts">0</div></div></div>
 <div class="targetArea" id="dragArena" style="touch-action:none"><div id="dragHint" style="position:absolute;inset:0;display:grid;place-items:center;color:#aaa;text-align:center;padding:18px">Нажми «Старт», затем веди палец за точкой</div><div id="dragDot" style="display:none;position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 0 14px #fff;pointer-events:none"></div><div id="dragRing" style="display:none;position:absolute;width:58px;height:58px;border:3px solid #ffb84d;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none"></div></div>
 <button onclick="startDragDrill()" id="dragStart">Старт — 20 секунд</button><p class="muted" id="dragStatus">Проверь, насколько ровно ведёшь палец.</p>
+</div>
+<div class="card"><b>⚡ Тест отклика касания</b>
+<p class="muted">Проверка скорости реакции: нажимай на появляющуюся мишень. Это измеряет время от появления цели до твоего касания, а не аппаратную задержку сенсора.</p>
+<div class="row"><div class="stat"><span>Среднее</span><div class="val" id="tapAvg">—</div></div><div class="stat"><span>Лучшее</span><div class="val" id="tapBest">—</div></div></div>
+<div class="targetArea" id="tapArena"><div id="tapHint" style="position:absolute;inset:0;display:grid;place-items:center;color:#aaa;text-align:center;padding:18px">10 попыток на скорость реакции</div><button id="tapTarget" style="display:none;position:absolute;width:58px;height:58px;border-radius:50%;padding:0;margin:0;border:4px solid #ffd36b" onclick="tapTestHit()"></button></div>
+<button id="tapStart" onclick="startTapTest()">Начать тест — 10 попыток</button><p id="tapStatus" class="muted">Результаты показывают твою реакцию и стабильность, не меняют игру.</p>
+</div>
+<div class="card"><b>🖥️ Проверка плавности интерфейса</b>
+<p class="muted">Измеряет частоту кадров анимации самого FF Turbo WebView в течение 5 секунд. Это не FPS Free Fire.</p>
+<div class="row"><div class="stat"><span>Средняя частота</span><div class="val" id="uiFps">—</div></div><div class="stat"><span>Просадки</span><div class="val" id="uiDrops">—</div></div></div>
+<button class="alt" onclick="measureUiFrames()">Проверить плавность</button><p class="muted" id="uiFrameStatus">Тест не запускался.</p>
 </div><div class="card"><b data-t="tips">Советы</b><ul><li data-t="tip1">Проверь частоту обновления экрана в системных настройках.</li><li data-t="tip2">Закрой ненужные приложения перед игрой.</li><li data-t="tip3">Используй стабильную сеть Wi-Fi или мобильную сеть.</li><li data-t="tip4">Подбирай чувствительность в тренировочном режиме.</li></ul></div>
 <button class="alt" onclick="telegram()">Telegram: @ungums</button></section>
 <div id="guideModal" style="display:none;position:fixed;inset:0;background:#080812f5;z-index:20;padding:18px;overflow:auto"><button onclick="closeGuide()">Закрыть ✕</button><pre id="guideText" style="white-space:pre-wrap;overflow-wrap:anywhere;color:#eee;font:14px/1.55 system-ui"></pre></div>
@@ -99,6 +110,34 @@ function moveTarget(){let a=$("arena"),t=$("target"),maxX=Math.max(0,a.clientWid
 function hitTarget(){if(!trainerTimer)return;hits++;best=Math.max(best,hits);$("hits").textContent=hits;$("best").textContent=best;localStorage.setItem("ff_best",best);moveTarget()}
 function startTrainer(){if(trainerTimer)clearInterval(trainerTimer);hits=0;$("hits").textContent="0";$("trainerStart").disabled=true;$("trainerStart").textContent="Тренировка идёт…";trainerEnd=Date.now()+30000;moveTarget();trainerTimer=setInterval(()=>{let s=Math.max(0,Math.ceil((trainerEnd-Date.now())/1000));$("trainerStatus").textContent="Осталось: "+s+" сек.";if(!s){clearInterval(trainerTimer);trainerTimer=null;$("target").style.display="none";$("arenaHint").style.display="grid";$("arenaHint").textContent="Готово! Попаданий: "+hits;$("trainerStart").disabled=false;$("trainerStart").textContent="Повторить"}} ,200)}
 
+
+var tapRunning=false,tapCount=0,tapTimes=[],tapShownAt=0,tapDelay=null;
+function placeTapTarget(){
+ let a=$("tapArena"),t=$("tapTarget"),x=8+Math.random()*Math.max(1,a.clientWidth-66),y=8+Math.random()*Math.max(1,a.clientHeight-66);
+ t.style.left=x+"px";t.style.top=y+"px";t.style.display="block";tapShownAt=performance.now();
+}
+function startTapTest(){
+ clearTimeout(tapDelay);tapRunning=true;tapCount=0;tapTimes=[];$("tapAvg").textContent="—";$("tapBest").textContent="—";$("tapHint").style.display="none";$("tapStart").disabled=true;$("tapTarget").style.display="none";$("tapStatus").textContent="Жди появления мишени и нажимай как можно быстрее.";
+ tapDelay=setTimeout(placeTapTarget,700+Math.random()*900);
+}
+function tapTestHit(){
+ if(!tapRunning)return;
+ let ms=Math.round(performance.now()-tapShownAt);tapTimes.push(ms);tapCount++;$("tapTarget").style.display="none";
+ $("tapStatus").textContent="Попытка "+tapCount+"/10: "+ms+" мс";
+ if(tapCount>=10){
+  tapRunning=false;clearTimeout(tapDelay);let avg=Math.round(tapTimes.reduce((a,b)=>a+b,0)/tapTimes.length),best=Math.min(...tapTimes);
+  $("tapAvg").textContent=avg+" мс";$("tapBest").textContent=best+" мс";$("tapHint").textContent="Тест завершён — 10 из 10";$("tapHint").style.display="grid";$("tapStart").disabled=false;
+  $("tapStatus").textContent="Среднее время реакции: "+avg+" мс. Это ориентировочный результат в данном приложении.";
+ }else tapDelay=setTimeout(placeTapTarget,450+Math.random()*950);
+}
+function measureUiFrames(){
+ let samples=[],last=0,start=performance.now();$("uiFrameStatus").textContent="Измерение 5 секунд…";
+ function frame(now){if(last)samples.push(now-last);last=now;if(now-start<5000){requestAnimationFrame(frame);return}
+  let avg=samples.reduce((a,b)=>a+b,0)/Math.max(1,samples.length),fps=Math.round(1000/avg),drops=samples.filter(x=>x>25).length;
+  $("uiFps").textContent=fps+" FPS";$("uiDrops").textContent=drops;$("uiFrameStatus").textContent="Измерено кадров: "+samples.length+". Результат относится только к интерфейсу FF Turbo.";
+ }
+ requestAnimationFrame(frame);
+}
 var dragActive=false,dragUntil=0,dragFrame=null,dragDown=false,dragAttempts=0,dragHits=0,dragLast=0,dragLoop=0;
 function startDragDrill(){
  dragActive=true;dragDown=false;dragAttempts=0;dragHits=0;dragLast=0;dragUntil=Date.now()+20000;
